@@ -412,6 +412,7 @@
 
   // Complex static paragraphs (contain inline tags): key = data-i18n-html attribute
   const UK_HTML = {
+    'built-by': 'Створено мережею <a href="https://genukraine.com.ua" target="_blank" rel="noopener" class="hover:text-gray-300 underline decoration-dotted">GEN Ukraine</a> та <a href="https://www.w3i.network/org/web3-institute" target="_blank" rel="noopener" class="hover:text-gray-300 underline decoration-dotted">Web3 Institute</a>',
     'intro-text': 'Тут видно, що екопоселення <b>виробляють і відновлюють</b> (сонячна енергія, ліси, вода), як вони <b>торгують і допомагають одне одному</b> на місцях і яке <b>фінансування</b> залучили. Цифри беруться з публічних блокчейнів і платформ, тому їх може перевірити будь-хто; блоки, де ще показано приклади даних, позначені у футері.',
     'intro-key': '<span class="hint hint-static">i</span> наведіть або торкніться, щоб побачити пояснення &nbsp;·&nbsp; <span class="card-badge badge-arkreen">Мітка</span> — звідки дані',
   };

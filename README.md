@@ -94,6 +94,6 @@ Issues and pull requests are welcome — new data sources, translations, accessi
 
 ## Credits and licence
 
-Built for the ecovillage network of Ukraine ([GEN Ukraine](https://genukraine.com.ua)). Data belongs to the respective platforms and communities; map tiles by [OpenFreeMap](https://openfreemap.org) © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; Ukraine border from geoBoundaries.
+Built by [GEN Ukraine](https://genukraine.com.ua) network & [Web3 Institute](https://www.w3i.network/org/web3-institute). Data belongs to the respective platforms and communities; map tiles by [OpenFreeMap](https://openfreemap.org) © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; Ukraine border from geoBoundaries.
 
 Code is released under the [MIT License](LICENSE).
