@@ -155,6 +155,22 @@ function fetchWithTimeout(url, timeoutMs = 15000) {
   return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
+// --- Dashboard data: live from /api/data (Vercel function, CDN-cached), else the bundled snapshot ---
+// Both return the same JSON shape (see api/_lib/sources.mjs and dashboard/data/*.json).
+
+async function loadDashboardData(name) {
+  try {
+    const res = await fetchWithTimeout(`/api/data?name=${name}`, 20000);
+    if (res.ok) return await res.json();
+    console.warn(`[API] /api/data?name=${name}: HTTP ${res.status}, using snapshot`);
+  } catch (err) {
+    console.warn(`[API] /api/data?name=${name} unavailable (${err.message}), using snapshot`);
+  }
+  const snap = await fetchWithTimeout(`data/${name}.json`, 10000);
+  if (!snap.ok) throw new Error(`Failed to load ${name}.json: ${snap.status}`);
+  return snap.json();
+}
+
 // --- Blockscout V1 API helpers ---
 
 async function blockscoutGet(baseUrl, params) {
@@ -253,14 +269,10 @@ async function getPoolTokens(v2BaseUrl, address) {
   }
 }
 
-// --- Arkreen site data (pre-fetched static JSON) ---
-// Data is pre-fetched via scripts/fetch-arkreen-miners.sh and stored in data/arkreen-miners.json
-// Arkreen's API (costdownapi.arkreen.com) does not support CORS, so we load from a static snapshot
+// --- Arkreen site data (via /api/data; Arkreen's API has no CORS, so the browser can't call it directly) ---
 
 async function fetchArkreenMiners() {
-  const res = await fetchWithTimeout('data/arkreen-miners.json', 10000);
-  if (!res.ok) throw new Error(`Failed to load arkreen-miners.json: ${res.status}`);
-  return res.json();
+  return loadDashboardData('arkreen-miners');
 }
 
 // --- Arkreen data fetching ---
@@ -275,9 +287,7 @@ async function fetchArkreenData() {
 
   // Monthly generation snapshot (scripts/fetch-arkreen-monthly.mjs). Arkreen's owner-level energy total
   // counts Remote miners only, so Standard miners' lifetime energy is added on top of it.
-  const monthly = await fetchWithTimeout('data/arkreen-monthly.json', 10000)
-    .then(r => (r.ok ? r.json() : null))
-    .catch(() => null);
+  const monthly = await loadDashboardData('arkreen-monthly').catch(() => null);
   const standardKwh = {};
   ((monthly && monthly.sites) || []).forEach(s => { standardKwh[s.address.toLowerCase()] = s.standardKwh || 0; });
 
@@ -306,10 +316,9 @@ async function fetchArkreenData() {
 async function fetchSarafuData() {
   const cfg = BLOCKCHAIN_CONFIG.sarafu;
 
-  // Preferred: static snapshot built by scripts/fetch-chain-snapshots.mjs (avoids Blockscout 429s)
+  // Preferred: /api/data or its snapshot (the browser hitting Blockscout directly gets 429s)
   try {
-    const snap = await fetchWithTimeout('data/sarafu-pools.json', 10000);
-    if (snap.ok) return await snap.json();
+    return await loadDashboardData('sarafu-pools');
   } catch { /* fall through to live fetch */ }
 
   // Fetch all pools in parallel
@@ -369,14 +378,10 @@ async function fetchSarafuData() {
   };
 }
 
-// --- Sarafu Reports (pre-fetched static JSON) ---
-// Data is pre-fetched via scripts/fetch-sarafu-reports.sh and stored in data/sarafu-reports.json
-// Sarafu tRPC API does not support CORS, so we load from a static snapshot
+// --- Sarafu Reports (via /api/data; Sarafu's tRPC API has no CORS) ---
 
 async function fetchSarafuReports() {
-  const res = await fetchWithTimeout('data/sarafu-reports.json', 10000);
-  if (!res.ok) throw new Error(`Failed to load sarafu-reports.json: ${res.status}`);
-  return res.json();
+  return loadDashboardData('sarafu-reports');
 }
 
 // --- Hypercerts data fetching ---
@@ -384,10 +389,9 @@ async function fetchSarafuReports() {
 async function fetchHypercertsData() {
   const cfg = BLOCKCHAIN_CONFIG.hypercerts;
 
-  // Preferred: static snapshot built by scripts/fetch-chain-snapshots.mjs (avoids Blockscout 429s)
+  // Preferred: /api/data or its snapshot (the browser hitting Blockscout directly gets 429s)
   try {
-    const snap = await fetchWithTimeout('data/hypercerts.json', 10000);
-    if (snap.ok) return await snap.json();
+    return await loadDashboardData('hypercerts');
   } catch { /* fall through to live fetch */ }
   const txList = await getTxList(cfg.v2BaseUrl, cfg.contract);
 
@@ -426,10 +430,9 @@ async function getTxTokenTransfers(v2BaseUrl, txHash) {
 async function fetchInatData() {
   const cfg = BLOCKCHAIN_CONFIG.inat;
 
-  // Preferred: static snapshot built by scripts/fetch-inat.mjs (Blockscout rate-limits browsers with 429)
+  // Preferred: /api/data or its snapshot (Blockscout rate-limits browsers with 429)
   try {
-    const snap = await fetchWithTimeout('data/inat.json', 10000);
-    if (snap.ok) return await snap.json();
+    return await loadDashboardData('inat');
   } catch { /* fall through to live fetch */ }
 
   const [marketplaceTxs, carbonTxs] = await Promise.all([
@@ -549,9 +552,7 @@ async function fetchBirdData() {
 
 // --- Silvi snapshot (scripts/fetch-silvi.mjs): area, map position, recorded trees per project ---
 async function fetchSilviData() {
-  const res = await fetchWithTimeout('data/silvi.json', 10000);
-  if (!res.ok) throw new Error(`Failed to load silvi.json: ${res.status}`);
-  return res.json();
+  return loadDashboardData('silvi');
 }
 
 function mergeSilviIntoData(data, silvi) {
