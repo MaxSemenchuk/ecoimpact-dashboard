@@ -547,15 +547,25 @@
       "links": {
         "pomistya": [
           1
+        ]
+      },
+      "hromada": "UA07080290000088287"
+    },
+    {
+      "id": "svitankove-sumy",
+      "name": "Світанкове (Сумщина)",
+      "nameEn": "Svitankove / Sunrise Ecovillage (Sumy region)",
+      "lat": 50.4227,
+      "lng": 34.8069,
+      "links": {
+        "pomistya": [
+          7
         ],
         "sarafu": [
           "Sunrise Ecovillage"
         ]
       },
-      "unsure": [
-        "Sarafu «Sunrise Ecovillage» matched by name (Світанок = sunrise)"
-      ],
-      "hromada": "UA07080290000088287"
+      "hromada": "UA59040170000054314"
     },
     {
       "id": "trokhy-dali",
